@@ -1,1 +1,0 @@
-1. manifest.json (Isse brow2. sw.js (Service Worker — App Install Prompt Enable Karne Ke Liye)ser isko ek Installable Mobile/Desktop App maan lega)
