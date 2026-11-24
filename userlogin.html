@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Login - MyKisht</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .pwd-rules {
+      font-size: 11px;
+      color: #6b7280;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .otp-banner {
+      background: #111;
+      color: #fff;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #111;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="center-wrap">
+    <div style="display: flex; justify-content: center; margin-bottom: 24px;">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">₹</div>
+        <div class="brand-text">
+          <h1>MyKisht</h1>
+          <span style="text-transform: none; letter-spacing: 0;">Simple. Secure. Organized.</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- VIEW 1: USER LOGIN -->
+    <div class="card" id="loginView" style="text-align: center;">
+      <div class="brand-icon" style="width: 48px; height: 48px; margin: 0 auto 16px; font-size: 22px;">👤</div>
+      <h2 style="font-size: 22px; margin-bottom: 6px;">User Login</h2>
+      <p style="font-size: 13px; color: #6b7280; margin-bottom: 24px;">Login to check your loan and installments.</p>
+
+      <form id="userLoginForm" style="text-align: left;">
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="text" id="userMobile" maxlength="10" placeholder="Enter 10 digit mobile number" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="userPass" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn-dark">Login</button>
+      </form>
+
+      <div style="margin-top: 16px; font-size: 12px; color: #6b7280;">
+        New user or setting password? <button type="button" class="link-btn" onclick="switchView('registerView')">Create Account</button>
+      </div>
+      <div style="margin-top: 10px; font-size: 12px; color: #6b7280; display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" class="link-btn" style="color:#6b7280;" onclick="switchView('forgotView')">Forgot Password?</button>
+        <a href="index.html" style="color: #111; text-decoration: none; font-weight: 600;">← Back</a>
+      </div>
+    </div>
+
+    <!-- VIEW 2: CREATE ACCOUNT (WITH STRONG PASSWORD POLICY) -->
+    <div class="card" id="registerView" style="display: none;">
+      <h2 style="font-size: 20px; margin-bottom: 6px; text-align:center;">Create User Account</h2>
+      <p style="font-size: 12px; color: #6b7280; margin-bottom: 18px; text-align:center;">Register your account with a strong password.</p>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Enter full name" required />
+        </div>
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="text" id="regMobile" maxlength="10" placeholder="10 digit mobile number" required />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="Enter email address" required />
+        </div>
+        <div class="form-group">
+          <label>Create Password</label>
+          <input type="password" id="regPass" placeholder="Create strong password" required />
+        </div>
+        <div class="pwd-rules">
+          <strong>Password Rules:</strong> Minimum 8 characters, at least 1 uppercase letter (A-Z), 1 digit (0-9), and 1 special character (!@#$%^&*).
+        </div>
+        <button type="submit" class="btn-dark">Register Account</button>
+      </form>
+      <div style="margin-top: 14px; text-align: center;">
+        <button type="button" class="link-btn" onclick="switchView('loginView')">← Back to Login</button>
+      </div>
+    </div>
+
+    <!-- VIEW 3: FORGOT PASSWORD WITH OTP (MOBILE OR EMAIL) -->
+    <div class="card" id="forgotView" style="display: none;">
+      <h2 style="font-size: 20px; margin-bottom: 6px; text-align:center;">Reset Password via OTP</h2>
+      <p style="font-size: 12px; color: #6b7280; margin-bottom: 18px; text-align:center;">Receive a 6-digit OTP on your registered Mobile or Email.</p>
+
+      <div id="otpAlert" class="otp-banner"></div>
+
+      <!-- Step 1: Send OTP -->
+      <form id="sendOtpForm">
+        <div class="form-group">
+          <label>Registered Mobile Number or Email</label>
+          <input type="text" id="recoveryInput" placeholder="Enter mobile number or email" required />
+        </div>
+        <button type="submit" class="btn-dark">Send 6-Digit OTP</button>
+      </form>
+
+      <!-- Step 2: Verify OTP & Set New Password -->
+      <form id="resetPwdForm" style="display: none; margin-top: 14px;">
+        <div class="form-group">
+          <label>Enter 6-Digit OTP</label>
+          <input type="text" id="otpCodeInput" maxlength="6" placeholder="Enter OTP received" required />
+        </div>
+        <div class="form-group">
+          <label>New Strong Password</label>
+          <input type="password" id="newResetPass" placeholder="Enter new password" required />
+        </div>
+        <div class="pwd-rules">
+          Must be 8+ chars with at least 1 Uppercase, 1 Digit & 1 Special Character.
+        </div>
+        <button type="submit" class="btn-dark">Verify OTP & Reset Password</button>
+      </form>
+
+      <div style="margin-top: 14px; text-align: center;">
+        <button type="button" class="link-btn" onclick="switchView('loginView')">← Back to Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let generatedOTP = null;
+    let recoveryCustomerId = null;
+
+    function switchView(viewId) {
+      ["loginView", "registerView", "forgotView"].forEach(id => {
+        document.getElementById(id).style.display = (id === viewId) ? "block" : "none";
+      });
+    }
+
+    // 1. Strict User Login
+    document.getElementById("userLoginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const mob = document.getElementById("userMobile").value.trim();
+      const pass = document.getElementById("userPass").value;
+      const db = getDB();
+      const user = db.customers.find(c => c.mobile === mob);
+
+      if (!user) {
+        return alert("Account not found! Please register or ask owner to add your number.");
+      }
+      if (!user.password) {
+        return alert("Password not set yet! Click 'Create Account' or 'Forgot Password?' to set your password.");
+      }
+      if (user.password !== pass) {
+        return alert("Incorrect password! Try again or use Forgot Password via OTP.");
+      }
+
+      localStorage.setItem("mykisht_user_id", user.id);
+      window.location.href = "userdashboard.html";
+    });
+
+    // 2. Create Account / Set Password for Owner-added Customer
+    document.getElementById("registerForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const mobile = document.getElementById("regMobile").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const pass = document.getElementById("regPass").value;
+
+      if (!/^\d{10}$/.test(mobile)) {
+        return alert("Please enter a valid 10-digit mobile number.");
+      }
+
+      const pwdError = validateStrongPassword(pass);
+      if (pwdError) return alert(pwdError);
+
+      const db = getDB();
+      const existing = db.customers.find(c => c.mobile === mobile);
+
+      if (existing) {
+        // Owner already added this customer; link credentials
+        existing.name = name || existing.name;
+        existing.email = email || existing.email;
+        existing.password = pass;
+      } else {
+        db.customers.push({
+          id: "c" + Date.now(),
+          name: name,
+          mobile: mobile,
+          email: email,
+          address: "India",
+          password: pass
+        });
+      }
+
+      saveDB(db);
+      alert("Account registered successfully! You can now login.");
+      switchView("loginView");
+      document.getElementById("userMobile").value = mobile;
+    });
+
+    // 3. Forgot Password - Step 1: Send OTP via Mobile or Email
+    document.getElementById("sendOtpForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const input = document.getElementById("recoveryInput").value.trim().toLowerCase();
+      const db = getDB();
+      const user = db.customers.find(c =>
+        c.mobile === input || (c.email && c.email.toLowerCase() === input)
+      );
+
+      if (!user) {
+        return alert("No user found with this Mobile Number or Email!");
+      }
+
+      recoveryCustomerId = user.id;
+      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+
+      const channel = input.includes("@") ? `Email (${user.email})` : `Mobile (+91-${user.mobile})`;
+      const alertBox = document.getElementById("otpAlert");
+      alertBox.style.display = "block";
+      alertBox.innerHTML = `✅ OTP sent to your ${channel}.<br><strong>Demo OTP: ${generatedOTP}</strong>`;
+
+      document.getElementById("resetPwdForm").style.display = "block";
+    });
+
+    // 4. Forgot Password - Step 2: Verify OTP & Update Password
+    document.getElementById("resetPwdForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const enteredOtp = document.getElementById("otpCodeInput").value.trim();
+      const newPwd = document.getElementById("newResetPass").value;
+
+      if (enteredOtp !== generatedOTP) {
+        return alert("Invalid OTP! Please check the 6-digit code.");
+      }
+
+      const pwdError = validateStrongPassword(newPwd);
+      if (pwdError) return alert(pwdError);
+
+      const db = getDB();
+      const user = db.customers.find(c => c.id === recoveryCustomerId);
+      if (user) {
+        user.password = newPwd;
+        saveDB(db);
+      }
+
+      alert("Password updated successfully! Login with your new password.");
+      generatedOTP = null;
+      document.getElementById("otpAlert").style.display = "none";
+      document.getElementById("resetPwdForm").style.display = "none";
+      switchView("loginView");
+    });
+  </script>
+</body>
+</html>

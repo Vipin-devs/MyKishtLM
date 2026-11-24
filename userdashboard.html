@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard - MyKisht</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .loan-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px 26px;
+      border: 1px solid #efefef;
+      margin-bottom: 18px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 14px;
+    }
+    .detail-row:last-of-type { border-bottom: none; }
+    .detail-row span { color: #6b7280; }
+    .detail-row strong { color: #111; }
+
+    /* UPI Modal & Payment Tabs */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 18px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    .upi-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .upi-tab {
+      border: 1.5px solid #e5e7eb;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      transition: all 0.2s ease;
+    }
+    .upi-tab img {
+      height: 26px;
+      width: auto;
+      object-fit: contain;
+    }
+    .upi-tab.active {
+      border-color: #111111;
+      background: #f3f4f6;
+      color: #111111;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .upi-panel {
+      display: none;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .upi-panel.active { display: block; }
+    .panel-logo {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+      margin: 0 auto 8px;
+      display: block;
+    }
+    .quick-chips {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .chip-btn {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:hover { background: #111; color: #fff; border-color: #111; }
+    .qr-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      width: 190px;
+      margin: 0 auto 10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">₹</div>
+      <div class="brand-text">
+        <h1 id="welcomeUser">MyKisht</h1>
+        <span style="text-transform: none; letter-spacing: 0;">Your Loan &amp; Installment Overview</span>
+      </div>
+    </div>
+    <a href="index.html" class="btn-dark btn-sm" style="text-decoration: none;">Logout</a>
+  </header>
+
+  <main class="dash-container" style="max-width: 820px;">
+    <div id="userLoansContainer"></div>
+
+    <div class="card" style="margin-top: 28px;">
+      <h2 style="font-size: 20px; margin-bottom: 14px;">Installment History</h2>
+      <div id="installmentHistoryList"></div>
+    </div>
+  </main>
+
+  <!-- UPI Payment Modal (GPay, Paytm, QR) -->
+  <div class="modal-backdrop" id="upiModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 style="font-size:19px;">Pay Kisht via UPI</h3>
+        <button onclick="closeUpiModal()" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
+      </div>
+      <p id="upiLoanInfo" style="font-size:12px; color:#6b7280; margin-bottom:14px;">Pay your regular installment or a higher custom amount anytime.</p>
+
+      <div class="form-group">
+        <label>Enter Amount to Pay (₹)</label>
+        <input type="number" id="upiPayAmount" min="1" placeholder="Enter amount" oninput="updateLiveQrAmount()" required />
+        <div class="quick-chips" id="quickAmountChips"></div>
+      </div>
+
+      <label style="font-size:12px; font-weight:600; color:#374151;">Select Payment App / QR</label>
+      <div class="upi-tabs">
+        <div class="upi-tab active" onclick="selectUpiMethod('GPay', this)">
+          <img src="ga.png" alt="GPay" />
+          <span>By GPay</span>
+        </div>
+        <div class="upi-tab" onclick="selectUpiMethod('Paytm', this)">
+          <img src="images.png" alt="Paytm" />
+          <span>By Paytm</span>
+        </div>
+        <div class="upi-tab" onclick="selectUpiMethod('QR Code', this)">
+          <div style="height:26px; display:flex; align-items:center; font-size:20px;">📷</div>
+          <span>Scan QR</span>
+        </div>
+      </div>
+
+      <!-- GPay Panel -->
+      <div class="upi-panel active" id="panel-GPay">
+        <img src="ga.png" alt="Google Pay" class="panel-logo" />
+        <div style="font-weight:700; font-size:14px; color:#111; margin-bottom:4px;">Google Pay Instant UPI</div>
+        <div style="font-size:12px; color:#4b5563; margin-bottom:10px;">Merchant UPI ID: <strong>mykisht.finance@okicici</strong></div>
+        <input type="text" id="gpayUpiId" placeholder="Enter your GPay UPI ID (e.g. vipin@okaxis)" style="background:#fff; font-size:13px;" />
+      </div>
+
+      <!-- Paytm Panel -->
+      <div class="upi-panel" id="panel-Paytm">
+        <img src="images.png" alt="Paytm" class="panel-logo" style="height:28px; margin-bottom:12px;" />
+        <div style="font-weight:700; font-size:14px; color:#111; margin-bottom:4px;">Paytm UPI / Wallet Checkout</div>
+        <div style="font-size:12px; color:#4b5563; margin-bottom:10px;">Merchant Paytm UPI: <strong>mykisht@paytm</strong></div>
+        <input type="text" id="paytmInput" placeholder="Enter Paytm Number or UPI ID (e.g. 7268098620@paytm)" style="background:#fff; font-size:13px;" />
+      </div>
+
+      <!-- Scan QR Panel -->
+      <div class="upi-panel" id="panel-QR Code">
+        <div class="qr-card">
+          <div style="font-size:11px; font-weight:800; color:#111; margin-bottom:6px; letter-spacing:0.5px;">MYKISHT FINTECH</div>
+          <svg viewBox="0 0 100 100" width="144" height="144" style="display:block; margin:0 auto;">
+            <rect width="100" height="100" fill="#fff"/>
+            <path d="M8,8 h26 v26 h-26 z M13,13 v16 h16 v-16 z M18,18 h6 v6 h-6 z
+                     M66,8 h26 v26 h-26 z M71,13 v16 h16 v-16 z M76,18 h6 v6 h-6 z
+                     M8,66 h26 v26 h-26 z M13,71 v16 h16 v-16 z M18,76 h6 v6 h-6 z
+                     M40,10 h6 v6 h-6 z M50,14 h8 v12 h-8 z M40,28 h14 v6 h-14 z
+                     M10,42 h14 v6 h-14 z M28,42 h18 v14 h-18 z M52,42 h10 v6 h-10 z M68,40 h22 v8 h-22 z
+                     M42,62 h14 v14 h-14 z M62,56 h10 v18 h-10 z M78,58 h14 v12 h-14 z
+                     M42,80 h18 v12 h-18 z M66,80 h24 v12 h-24 z" fill="#111"/>
+            <rect x="40" y="40" width="20" height="20" rx="4" fill="#111"/>
+            <text x="50" y="54" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">₹</text>
+          </svg>
+          <div id="qrPayAmountBadge" style="margin-top:8px; font-size:13px; font-weight:800; color:#16a34a;">Pay ₹0</div>
+        </div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:4px;">
+          <img src="ga.png" alt="GPay" style="height:18px;" />
+          <img src="images.png" alt="Paytm" style="height:14px;" />
+          <span style="font-size:11px; font-weight:700; color:#374151;">BHIM UPI</span>
+        </div>
+        <div style="font-size:11px; color:#6b7280;">UPI ID: <strong>mykisht@upi</strong></div>
+      </div>
+
+      <button class="btn-dark" onclick="confirmUpiPayment()">Confirm &amp; Pay Now</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let selectedLoanId = null;
+    let selectedUpiMethod = "GPay";
+
+    function getFormattedDateTime() {
+      const now = new Date();
+      const datePart = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      const timePart = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+      return `${datePart}, ${timePart}`;
+    }
+
+    function updateLiveQrAmount() {
+      const val = Number(document.getElementById("upiPayAmount").value) || 0;
+      document.getElementById("qrPayAmountBadge").innerText = "Pay ₹" + val.toLocaleString("en-IN");
+    }
+
+    function renderUserPage() {
+      const db = getDB();
+      const userId = localStorage.getItem("mykisht_user_id") || "c2";
+      const user = db.customers.find(c => c.id === userId) || db.customers[1];
+
+      document.getElementById("welcomeUser").innerText = "Welcome, " + user.name;
+
+      const userLoans = db.loans.filter(l => l.customerId === user.id);
+      document.getElementById("userLoansContainer").innerHTML = userLoans.length
+        ? userLoans.map(l => {
+            const paidOnLoan = db.collections
+              .filter(col => col.loanId === l.id)
+              .reduce((sum, col) => sum + col.amount, 0);
+            const remaining = Math.max(0, l.totalPayable - paidOnLoan);
+            const statusText = remaining === 0 ? "completed" : l.status;
+
+            return `
+              <div class="loan-card">
+                <div class="detail-row"><span>Loan Amount</span><strong>₹${l.principal.toLocaleString("en-IN")}</strong></div>
+                <div class="detail-row"><span>Interest</span><strong>₹${l.interestAmt.toLocaleString("en-IN")}</strong></div>
+                <div class="detail-row"><span>Total Payable</span><strong>₹${l.totalPayable.toLocaleString("en-IN")}</strong></div>
+                <div class="detail-row"><span>Total Paid (Jama)</span><strong style="color:#16a34a;">₹${paidOnLoan.toLocaleString("en-IN")}</strong></div>
+                <div class="detail-row"><span>Remaining Balance (Baki)</span><strong style="color:#dc2626;">₹${remaining.toLocaleString("en-IN")}</strong></div>
+                <div class="detail-row"><span>Regular Installment</span><strong>₹${l.installment.toLocaleString("en-IN")} (${l.frequency})</strong></div>
+                <div class="detail-row"><span>Status</span><strong style="text-transform:capitalize;">${statusText}</strong></div>
+                ${remaining > 0 ? `
+                  <div style="margin-top: 16px;">
+                    <button class="btn-dark" onclick="openUpiModal('${l.id}', ${l.installment}, ${remaining})">
+                      💳 Pay Kisht / Extra Amount via UPI (GPay / Paytm / QR)
+                    </button>
+                  </div>
+                ` : `<div style="margin-top:12px; font-size:13px; font-weight:700; color:#16a34a; text-align:center;">✅ Loan Fully Paid!</div>`}
+              </div>
+            `;
+          }).join("")
+        : `<div class="loan-card">Abhi aapke naam par koi active loan nahi hai.</div>`;
+
+      const history = db.collections.filter(col => col.customerId === user.id);
+      document.getElementById("installmentHistoryList").innerHTML = history.length
+        ? history.slice().reverse().map(h => `
+            <div class="customer-item">
+              <div>
+                <div style="font-weight: 700; font-size: 14px;">Installment Paid ${h.mode ? `(${h.mode})` : ""}</div>
+                <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">🕒 ${h.dateTime || h.date}</div>
+              </div>
+              <strong style="font-size: 15px; color: #16a34a;">+ ₹${h.amount.toLocaleString("en-IN")}</strong>
+            </div>
+          `).join("")
+        : `<p style="font-size: 13px; color: #6b7280;">Abhi tak koi installment jama nahi hui hai.</p>`;
+    }
+
+    function openUpiModal(loanId, regularInst, remaining) {
+      selectedLoanId = loanId;
+      const defaultAmt = Math.min(regularInst, remaining);
+      document.getElementById("upiPayAmount").value = defaultAmt;
+      document.getElementById("upiPayAmount").max = remaining;
+      document.getElementById("upiLoanInfo").innerText = `Regular Kisht: ₹${regularInst.toLocaleString("en-IN")} | Max Payable Balance: ₹${remaining.toLocaleString("en-IN")}`;
+      updateLiveQrAmount();
+
+      const chips = [regularInst, regularInst * 2, regularInst * 5, remaining]
+        .filter((v, i, a) => v > 0 && v <= remaining && a.indexOf(v) === i);
+      document.getElementById("quickAmountChips").innerHTML = chips.map(amt =>
+        `<button type="button" class="chip-btn" onclick="document.getElementById('upiPayAmount').value=${amt}; updateLiveQrAmount();">₹${amt.toLocaleString("en-IN")}</button>`
+      ).join("");
+
+      document.getElementById("upiModal").classList.add("active");
+    }
+
+    function closeUpiModal() {
+      document.getElementById("upiModal").classList.remove("active");
+    }
+
+    function selectUpiMethod(method, el) {
+      selectedUpiMethod = method;
+      document.querySelectorAll(".upi-tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      document.querySelectorAll(".upi-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + method).classList.add("active");
+    }
+
+    function confirmUpiPayment() {
+      const amt = Number(document.getElementById("upiPayAmount").value);
+      if (!amt || amt <= 0) return alert("Please enter a valid amount!");
+
+      const db = getDB();
+      const userId = localStorage.getItem("mykisht_user_id") || "c2";
+      const loan = db.loans.find(l => l.id === selectedLoanId);
+      if (!loan) return;
+
+      const paidSoFar = db.collections
+        .filter(col => col.loanId === loan.id)
+        .reduce((sum, col) => sum + col.amount, 0);
+      const remaining = Math.max(0, loan.totalPayable - paidSoFar);
+
+      if (amt > remaining) {
+        return alert(`Aap baki balance (₹${remaining.toLocaleString("en-IN")}) se zyada pay nahi kar sakte!`);
+      }
+
+      const now = new Date();
+      const stamp = getFormattedDateTime();
+
+      db.collections.push({
+        id: "col" + Date.now(),
+        customerId: userId,
+        loanId: selectedLoanId,
+        amount: amt,
+        date: now.toISOString().split("T")[0],
+        dateTime: stamp,
+        mode: `UPI - ${selectedUpiMethod}`
+      });
+
+      if (paidSoFar + amt >= loan.totalPayable) {
+        loan.status = "completed";
+      }
+
+      saveDB(db);
+      closeUpiModal();
+      alert(`✅ Payment of ₹${amt.toLocaleString("en-IN")} via UPI (${selectedUpiMethod}) Successful!\nTimestamp: ${stamp}`);
+      renderUserPage();
+    }
+
+    renderUserPage();
+  </script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard - MyKisht</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      padding: 28px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .badge-mode {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e5e7eb;
+      color: #111;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-text">
+        <h1 style="font-size: 22px;">MyKisht</h1>
+        <span style="text-transform: none; letter-spacing: 0; font-size: 13px;">Owner Dashboard</span>
+      </div>
+    </div>
+    <a href="index.html" class="btn-dark btn-sm" style="text-decoration: none;">Logout</a>
+  </header>
+
+  <main class="dash-container">
+    <div class="banner-card">
+      <h2 style="font-size: 22px; margin-bottom: 4px;">Owner Dashboard 👋</h2>
+      <p style="font-size: 13px; color: #6b7280;">Aaj ka collection aur total jama/baki yahan dekhein.</p>
+    </div>
+
+    <div class="action-row">
+      <a href="adduser.html" class="btn-dark btn-sm" style="text-decoration: none;">+ Add Customer</a>
+      <button class="btn-dark btn-sm" onclick="openModal('loanModal')">+ Add Loan</button>
+      <button class="btn-dark btn-sm" onclick="openModal('collectionModal')">+ Add Collection</button>
+      <input type="text" id="searchCustomer" placeholder="🔍 Search customer..." style="max-width: 220px; background: #fff;" onkeyup="renderDashboard()" />
+    </div>
+
+    <div class="card" style="padding: 24px;">
+      <h3 style="font-size: 18px; margin-bottom: 4px;">Manage Customers</h3>
+      <p style="font-size: 12px; color: #6b7280; margin-bottom: 16px;">Yahan sabhi customers dikhenge. Loan clear hone ke baad Delete se customer aur uska related data permanently remove kar sakte hain.</p>
+      <div id="customerList"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span>Total Loan</span>
+        <h3 id="statTotalLoan">₹0</h3>
+      </div>
+      <div class="stat-box">
+        <span>Total Jama</span>
+        <h3 id="statTotalJama">₹0</h3>
+      </div>
+      <div class="stat-box">
+        <span>Total Baki</span>
+        <h3 id="statTotalBaki">₹0</h3>
+      </div>
+      <div class="stat-box">
+        <span>Customers</span>
+        <h3 id="statCustomers">0</h3>
+      </div>
+    </div>
+
+    <div class="banner-card">
+      <div style="font-weight: 700; font-size: 15px;">Today's Collection</div>
+      <h2 id="todayCollectionAmt" style="font-size: 32px; margin: 8px 0 4px;">₹0</h2>
+      <div style="font-size: 12px; color: #6b7280;">Aaj total kitna jama hua (Cash + UPI)</div>
+    </div>
+
+    <div class="banner-card">
+      <div style="font-weight: 700; font-size: 15px; margin-bottom: 14px;">Aaj Kis Customer Ne Kitna Diya (Date &amp; Time)</div>
+      <div id="todayCollectionList" style="font-size: 13px; color: #6b7280; text-align: center; padding: 14px 0;">
+        Aaj abhi koi collection nahi hai.
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Loan Modal -->
+  <div class="modal-backdrop" id="loanModal">
+    <div class="modal-box">
+      <h3 style="margin-bottom: 14px;">+ Add New Loan</h3>
+      <form id="addLoanForm">
+        <div class="form-group">
+          <label>Select Customer</label>
+          <select id="loanCustomerSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label>Loan Amount (₹)</label>
+          <input type="number" id="mLoanAmt" placeholder="e.g. 20000" required />
+        </div>
+        <div class="form-group">
+          <label>Interest (%)</label>
+          <input type="number" id="mInterest" placeholder="e.g. 5" required />
+        </div>
+        <div class="form-group">
+          <label>Installment Amount (₹)</label>
+          <input type="number" id="mInstallment" placeholder="e.g. 400" required />
+        </div>
+        <div class="form-group">
+          <label>Frequency</label>
+          <select id="mFreq">
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" onclick="closeModal('loanModal')" style="padding: 12px; border-radius: 10px; border: 1px solid #ddd; background: #fff; cursor: pointer;">Cancel</button>
+          <button type="submit" class="btn-dark">Save Loan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Collection Modal -->
+  <div class="modal-backdrop" id="collectionModal">
+    <div class="modal-box">
+      <h3 style="margin-bottom: 14px;">+ Add Collection</h3>
+      <form id="addCollectionForm">
+        <div class="form-group">
+          <label>Select Customer</label>
+          <select id="colCustomerSelect" onchange="populateCustomerLoans()" required></select>
+        </div>
+        <div class="form-group">
+          <label>Select Active Loan</label>
+          <select id="colLoanSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label>Collected Amount (₹)</label>
+          <input type="number" id="colAmount" placeholder="Enter received kisht" required />
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" onclick="closeModal('collectionModal')" style="padding: 12px; border-radius: 10px; border: 1px solid #ddd; background: #fff; cursor: pointer;">Cancel</button>
+          <button type="submit" class="btn-dark">Record Deposit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    function getFormattedDateTime() {
+      const now = new Date();
+      const datePart = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      const timePart = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+      return `${datePart}, ${timePart}`;
+    }
+
+    function openModal(id) {
+      populateDropdowns();
+      document.getElementById(id).classList.add("active");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function populateDropdowns() {
+      const db = getDB();
+      const options = db.customers.map(c => `<option value="${c.id}">${c.name} (${c.mobile})</option>`).join("");
+      document.getElementById("loanCustomerSelect").innerHTML = options;
+      document.getElementById("colCustomerSelect").innerHTML = options;
+      populateCustomerLoans();
+    }
+
+    function populateCustomerLoans() {
+      const db = getDB();
+      const cid = document.getElementById("colCustomerSelect").value;
+      const loans = db.loans.filter(l => l.customerId === cid);
+      document.getElementById("colLoanSelect").innerHTML = loans.length
+        ? loans.map(l => `<option value="${l.id}">Loan ₹${l.principal.toLocaleString()} (Kisht: ₹${l.installment}/${l.frequency})</option>`).join("")
+        : `<option value="">No active loan</option>`;
+    }
+
+    document.getElementById("addLoanForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const db = getDB();
+      const principal = Number(document.getElementById("mLoanAmt").value);
+      const rate = Number(document.getElementById("mInterest").value);
+      const interestAmt = Math.round((principal * rate) / 100);
+      db.loans.push({
+        id: "l" + Date.now(),
+        customerId: document.getElementById("loanCustomerSelect").value,
+        principal: principal,
+        interestRate: rate,
+        interestAmt: interestAmt,
+        totalPayable: principal + interestAmt,
+        installment: Number(document.getElementById("mInstallment").value),
+        frequency: document.getElementById("mFreq").value,
+        startDate: new Date().toISOString().split("T")[0],
+        status: "active"
+      });
+      saveDB(db);
+      closeModal("loanModal");
+      renderDashboard();
+    });
+
+    // Owner Deposit with Current Date + Time
+    document.getElementById("addCollectionForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const db = getDB();
+      const loanId = document.getElementById("colLoanSelect").value;
+      if (!loanId) return alert("Is customer ka koi active loan nahi hai!");
+
+      const now = new Date();
+      db.collections.push({
+        id: "col" + Date.now(),
+        customerId: document.getElementById("colCustomerSelect").value,
+        loanId: loanId,
+        amount: Number(document.getElementById("colAmount").value),
+        date: now.toISOString().split("T")[0],
+        dateTime: getFormattedDateTime(),
+        mode: "Owner Cash Deposit"
+      });
+      saveDB(db);
+      closeModal("collectionModal");
+      document.getElementById("colAmount").value = "";
+      renderDashboard();
+    });
+
+    function deleteCustomer(id) {
+      if (!confirm("Kya aap is customer aur uska saara loan data permanently delete karna chahte hain?")) return;
+      const db = getDB();
+      db.customers = db.customers.filter(c => c.id !== id);
+      db.loans = db.loans.filter(l => l.customerId !== id);
+      db.collections = db.collections.filter(col => col.customerId !== id);
+      saveDB(db);
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const db = getDB();
+      const query = document.getElementById("searchCustomer").value.toLowerCase();
+      const todayStr = new Date().toISOString().split("T")[0];
+
+      const filtered = db.customers.filter(c =>
+        c.name.toLowerCase().includes(query) || c.mobile.includes(query)
+      );
+
+      document.getElementById("customerList").innerHTML = filtered.map(c => {
+        const loanCount = db.loans.filter(l => l.customerId === c.id).length;
+        return `
+          <div class="customer-item">
+            <div>
+              <div style="font-weight: 700; font-size: 15px;">${c.name}</div>
+              <div style="font-size: 12px; color: #6b7280; margin: 2px 0;">${c.mobile} • ${c.email || 'No email'}</div>
+              <div style="font-size: 12px; color: #4b5563;">Loans: ${loanCount}</div>
+            </div>
+            <button class="btn-dark btn-sm" onclick="deleteCustomer('${c.id}')">Delete</button>
+          </div>
+        `;
+      }).join("");
+
+      const totalLoan = db.loans.reduce((sum, l) => sum + l.totalPayable, 0);
+      const totalJama = db.collections.reduce((sum, col) => sum + col.amount, 0);
+      const totalBaki = Math.max(0, totalLoan - totalJama);
+
+      document.getElementById("statTotalLoan").innerText = "₹" + totalLoan.toLocaleString("en-IN");
+      document.getElementById("statTotalJama").innerText = "₹" + totalJama.toLocaleString("en-IN");
+      document.getElementById("statTotalBaki").innerText = "₹" + totalBaki.toLocaleString("en-IN");
+      document.getElementById("statCustomers").innerText = db.customers.length;
+
+      const todayCols = db.collections.filter(col => col.date === todayStr);
+      const todayTotal = todayCols.reduce((sum, col) => sum + col.amount, 0);
+      document.getElementById("todayCollectionAmt").innerText = "₹" + todayTotal.toLocaleString("en-IN");
+
+      if (todayCols.length > 0) {
+        document.getElementById("todayCollectionList").innerHTML = todayCols.slice().reverse().map(col => {
+          const cust = db.customers.find(c => c.id === col.customerId);
+          const stamp = col.dateTime || col.date;
+          const modeTag = col.mode ? `<span class="badge-mode">${col.mode}</span>` : "";
+          return `<div class="customer-item" style="text-align:left;">
+            <div>
+              <strong>${cust ? cust.name : "Customer"}</strong> ${modeTag}
+              <div style="font-size: 11.5px; color: #6b7280; margin-top: 3px;">🕒 ${stamp}</div>
+            </div>
+            <span style="font-weight:800; font-size:15px; color:#111;">+ ₹${col.amount.toLocaleString("en-IN")}</span>
+          </div>`;
+        }).join("");
+      } else {
+        document.getElementById("todayCollectionList").innerHTML = "Aaj abhi koi collection nahi hai.";
+      }
+    }
+
+    renderDashboard();
+  </script>
+</body>
+</html>

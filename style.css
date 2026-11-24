@@ -1,0 +1,413 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Smooth Keyframe Animations */
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scalePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes subtlePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(20, 20, 20, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(20, 20, 20, 0);
+  }
+}
+
+body {
+  background: radial-gradient(circle at 12% 10%, #ffffff 0%, #f5f5f7 55%, #ececef 100%);
+  color: #111111;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Header */
+.topbar {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e5e7eb;
+  animation: fadeInDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #111;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  background: #141414;
+  color: #fff;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  animation: subtlePulse 3s infinite;
+  transition: transform 0.3s ease;
+}
+
+.brand:hover .brand-icon {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.brand-text h1 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.brand-text span {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #6b7280;
+  text-transform: uppercase;
+  display: block;
+}
+
+/* Landing Hero with Staggered Entry */
+.hero-container {
+  max-width: 1120px;
+  margin: 60px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.tagline {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #6b7280;
+  font-weight: 600;
+  margin-bottom: 16px;
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.hero-left h2 {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.hero-left p {
+  font-size: 16px;
+  color: #4b5563;
+  line-height: 1.6;
+  margin-bottom: 32px;
+  max-width: 460px;
+  animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #374151;
+  font-size: 14px;
+}
+
+.feature-list li {
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.feature-list li:nth-child(1) { animation-delay: 0.32s; }
+.feature-list li:nth-child(2) { animation-delay: 0.40s; }
+.feature-list li:nth-child(3) { animation-delay: 0.48s; }
+
+.feature-list li:hover {
+  transform: translateX(6px);
+  color: #111;
+}
+
+.feature-list span {
+  color: #9ca3af;
+  font-weight: 600;
+  margin-right: 10px;
+}
+
+/* Cards & Forms */
+.card {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.045);
+  border: 1px solid #efefef;
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.role-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #111;
+  margin-top: 14px;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  background: #fff;
+}
+
+.role-btn:hover {
+  border-color: #111;
+  background: #fafafa;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+
+.role-btn span:last-child {
+  transition: transform 0.25s ease;
+}
+
+.role-btn:hover span:last-child {
+  transform: translateX(5px);
+}
+
+.role-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.role-icon {
+  width: 40px;
+  height: 40px;
+  background: #f3f4f6;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.role-btn:hover .role-icon {
+  background: #141414;
+  color: #fff;
+  transform: scale(1.06);
+}
+
+/* Centered Auth & Form Containers */
+.center-wrap {
+  max-width: 440px;
+  margin: 50px auto;
+  padding: 0 20px;
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #374151;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 14px;
+  background: #f9fafb;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+input:focus, select:focus {
+  border-color: #111;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
+}
+
+.btn-dark {
+  width: 100%;
+  background: #141414;
+  color: #fff;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-dark:hover {
+  background: #262626;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+
+.btn-dark:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-sm {
+  width: auto;
+  padding: 10px 18px;
+  font-size: 13px;
+}
+
+/* Dashboard Layout & Staggered Cards */
+.dash-container {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 0 20px 60px;
+}
+
+.banner-card {
+  background: #fff;
+  padding: 24px 28px;
+  border-radius: 16px;
+  border: 1px solid #efefef;
+  margin-bottom: 20px;
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.banner-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+.action-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.customer-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f9fafb;
+  border-radius: 12px;
+  margin-top: 12px;
+  border: 1px solid #eeeeee;
+  animation: fadeUp 0.45s ease both;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.customer-item:hover {
+  transform: translateX(4px);
+  border-color: #d1d5db;
+  background: #ffffff;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.stat-box {
+  background: #fff;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #efefef;
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.stat-box:nth-child(1) { animation-delay: 0.1s; }
+.stat-box:nth-child(2) { animation-delay: 0.18s; }
+.stat-box:nth-child(3) { animation-delay: 0.26s; }
+.stat-box:nth-child(4) { animation-delay: 0.34s; }
+
+.stat-box:hover {
+  transform: translateY(-4px);
+  border-color: #111;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+}
+
+.stat-box span {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.stat-box h3 {
+  font-size: 24px;
+  margin-top: 6px;
+  font-weight: 800;
+}
+
+.loan-card {
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.loan-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.05);
+}
+
+.modal-box {
+  animation: scalePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (max-width: 768px) {
+  .hero-container { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}

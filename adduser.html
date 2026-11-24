@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add New Customer - MyKisht</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .form-wrap { max-width: 560px; margin: 36px auto; padding: 0 20px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .summary-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+      font-size: 13px;
+    }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: #4b5563; }
+    .summary-total { border-top: 1px solid #e5e7eb; padding-top: 10px; font-weight: 700; color: #111; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div class="form-wrap">
+    <div class="card">
+      <h2 style="font-size: 20px; margin-bottom: 4px;">+ Add New Customer</h2>
+      <p style="font-size: 12px; color: #6b7280; margin-bottom: 20px;">Add borrower details and create their loan.</p>
+
+      <form id="newCustomerForm">
+        <div style="font-weight: 700; font-size: 13px; margin-bottom: 12px;">👤 Borrower Details</div>
+        <div class="two-col">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="fullName" placeholder="Enter borrower name" required />
+          </div>
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input type="text" id="mobile" maxlength="10" placeholder="10 digit mobile number" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="address" placeholder="Enter borrower address" required />
+        </div>
+
+        <div style="font-weight: 700; font-size: 13px; margin: 20px 0 12px;">💰 Loan Details</div>
+        <div class="two-col">
+          <div class="form-group">
+            <label>Loan Amount (₹)</label>
+            <input type="number" id="loanAmt" placeholder="Example: 10000" oninput="calcSummary()" required />
+          </div>
+          <div class="form-group">
+            <label>Interest (%)</label>
+            <input type="number" id="interestRate" placeholder="Example: 10" oninput="calcSummary()" required />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label>Installment Amount (₹)</label>
+            <input type="number" id="instAmt" placeholder="Example: 500" oninput="calcSummary()" required />
+          </div>
+          <div class="form-group">
+            <label>Installment Frequency</label>
+            <select id="frequency">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="max-width: 50%;">
+          <label>Loan Start Date</label>
+          <input type="date" id="startDate" required />
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row"><span>Principal</span><strong id="sumPrincipal">₹0</strong></div>
+          <div class="summary-row"><span>Interest Amount</span><strong id="sumInterest">₹0</strong></div>
+          <div class="summary-row summary-total"><span>Total Payable</span><span id="sumPayable">₹0</span></div>
+          <div class="summary-row" style="margin-bottom: 0; margin-top: 6px;"><span>Estimated Installments</span><strong id="sumCount">0</strong></div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <a href="ownerdashboard.html" style="padding: 13px 20px; border: 1px solid #e5e7eb; border-radius: 10px; text-decoration: none; color: #111; font-size: 13px; font-weight: 600;">Cancel</a>
+          <button type="submit" class="btn-dark">Save User & Loan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("startDate").value = new Date().toISOString().split("T")[0];
+
+    function calcSummary() {
+      const p = Number(document.getElementById("loanAmt").value) || 0;
+      const r = Number(document.getElementById("interestRate").value) || 0;
+      const inst = Number(document.getElementById("instAmt").value) || 0;
+
+      const intAmt = Math.round((p * r) / 100);
+      const total = p + intAmt;
+      const count = inst > 0 ? Math.ceil(total / inst) : 0;
+
+      document.getElementById("sumPrincipal").innerText = "₹" + p.toLocaleString("en-IN");
+      document.getElementById("sumInterest").innerText = "₹" + intAmt.toLocaleString("en-IN");
+      document.getElementById("sumPayable").innerText = "₹" + total.toLocaleString("en-IN");
+      document.getElementById("sumCount").innerText = count;
+    }
+
+    document.getElementById("newCustomerForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const db = getDB();
+      const custId = "c" + Date.now();
+      const name = document.getElementById("fullName").value.trim();
+
+      db.customers.push({
+        id: custId,
+        name: name,
+        mobile: document.getElementById("mobile").value.trim(),
+        email: name.toLowerCase().replace(/\s+/g, "") + "@gmail.com",
+        address: document.getElementById("address").value.trim()
+      });
+
+      const p = Number(document.getElementById("loanAmt").value);
+      const r = Number(document.getElementById("interestRate").value);
+      const intAmt = Math.round((p * r) / 100);
+
+      db.loans.push({
+        id: "l" + Date.now(),
+        customerId: custId,
+        principal: p,
+        interestRate: r,
+        interestAmt: intAmt,
+        totalPayable: p + intAmt,
+        installment: Number(document.getElementById("instAmt").value),
+        frequency: document.getElementById("frequency").value,
+        startDate: document.getElementById("startDate").value,
+        status: "active"
+      });
+
+      saveDB(db);
+      window.location.href = "ownerdashboard.html";
+    });
+  </script>
+</body>
+</html>

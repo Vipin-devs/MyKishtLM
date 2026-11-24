@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyKisht - Loan Management</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* =========================================================
+       8-SECOND CINEMATIC FINTECH INTRO OVERLAY
+       ========================================================= */
+    #cinematicIntro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 25%, #162238 0%, #0b111e 55%, #06080f 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+    }
+
+    #cinematicIntro.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Scene 1: Photorealistic Dusk Office & Window Light Rays */
+    .office-backdrop {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(10, 15, 28, 0.55) 0%, rgba(8, 12, 22, 0.88) 70%, #06080f 100%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 140px);
+      animation: cameraZoom 8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    /* Warm Sunlight & Dusk Skyline Glow */
+    .sunlight-flare {
+      position: absolute;
+      top: -120px;
+      right: 12%;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.05) 45%, transparent 70%);
+      filter: blur(20px);
+      animation: sunPulse 4s ease-in-out infinite alternate;
+    }
+
+    /* Subtle City Skyline Bokeh Lights */
+    .skyline-lights {
+      position: absolute;
+      bottom: 18%;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background-image:
+        radial-gradient(2px 2px at 15% 40%, rgba(245, 208, 97, 0.5), transparent),
+        radial-gradient(2px 2px at 28% 70%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(3px 3px at 42% 30%, rgba(245, 208, 97, 0.45), transparent),
+        radial-gradient(2px 2px at 64% 60%, rgba(255, 255, 255, 0.3), transparent),
+        radial-gradient(3px 3px at 78% 35%, rgba(245, 208, 97, 0.55), transparent),
+        radial-gradient(2px 2px at 88% 75%, rgba(255, 255, 255, 0.35), transparent);
+      opacity: 0;
+      animation: fadeInScene 1.5s ease 0.2s forwards;
+    }
+
+    /* Desk Horizon Line */
+    .desk-surface {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 18%;
+      background: linear-gradient(180deg, rgba(20, 26, 38, 0.9) 0%, #07090f 100%);
+      border-top: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    @keyframes cameraZoom {
+      0% { transform: scale(1.12); }
+      75% { transform: scale(1.02); }
+      100% { transform: scale(1.0); }
+    }
+
+    @keyframes sunPulse {
+      0% { opacity: 0.6; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    @keyframes fadeInScene {
+      to { opacity: 1; }
+    }
+
+    /* Intro Stage Wrapper */
+    .intro-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1060px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Scene 2: 3D Metallic Golden Rupee Coin (1.5s - 3.0s) */
+    .coin-wrapper {
+      perspective: 1000px;
+      margin-bottom: 18px;
+      opacity: 0;
+      transform: translateY(50px) scale(0.7);
+      animation: coinRise 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.3s forwards;
+    }
+
+    .gold-coin {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fff1b8 0%, #e5b84b 35%, #b3821c 70%, #f7d774 100%);
+      border: 3px solid #fae39c;
+      box-shadow:
+        0 0 35px rgba(229, 184, 75, 0.55),
+        inset 0 0 14px rgba(112, 74, 8, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      font-weight: 800;
+      color: #3d2804;
+      text-shadow: 0 1px 1px rgba(255, 245, 200, 0.8);
+      animation: coinSpin3D 3.2s ease-in-out 1.5s infinite;
+    }
+
+    @keyframes coinRise {
+      0% { opacity: 0; transform: translateY(60px) scale(0.6); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes coinSpin3D {
+      0% { transform: rotateY(0deg); }
+      50% { transform: rotateY(180deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    /* Scene 3: Brand Reveal (3.0s - 4.0s) */
+    .intro-brand {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: brandReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.9s forwards;
+    }
+
+    .intro-brand h1 {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.05;
+    }
+    .intro-brand h1 .my-white { color: #ffffff; }
+    .intro-brand h1 .kisht-gold {
+      color: #d4af37;
+      background: linear-gradient(135deg, #f9e29c 0%, #d4af37 50%, #aa7c11 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .intro-brand .sub-tagline {
+      font-size: 18px;
+      font-weight: 500;
+      color: #e2e8f0;
+      margin-top: 8px;
+      letter-spacing: 0.4px;
+    }
+
+    @keyframes brandReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scene 4: 4 Realistic Glass UI Feature Panels (4.0s - 6.0s) */
+    .glass-features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 40px;
+      width: 100%;
+      max-width: 820px;
+      margin-top: 26px;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(245, 208, 97, 0.35);
+      border-radius: 14px;
+      padding: 16px 20px;
+      text-align: left;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+    }
+
+    .glass-panel h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f5d061;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .glass-panel p {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .panel-lt { transform: translateX(-30px); animation: slidePanelIn 0.7s ease 3.9s forwards; }
+    .panel-rt { transform: translateX(30px);  animation: slidePanelIn 0.7s ease 4.15s forwards; }
+    .panel-lb { transform: translateX(-30px); animation: slidePanelIn 0.7s ease 4.4s forwards; }
+    .panel-rb { transform: translateX(30px);  animation: slidePanelIn 0.7s ease 4.65s forwards; }
+
+    @keyframes slidePanelIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Scene 5: Final Tagline & Team Credits Reveal (6.0s - 8.0s) */
+    .final-credits-wrap {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      opacity: 0;
+      transform: translateY(16px);
+      animation: brandReveal 0.8s ease 5.8s forwards;
+    }
+
+    .control-tagline {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .dev-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: #e5b84b;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .team-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .team-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .collab-note {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Skip & Progress Controls */
+    .intro-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #d4af37, #fff1b8);
+      width: 0%;
+      animation: progressFill 8s linear forwards;
+    }
+
+    @keyframes progressFill {
+      to { width: 100%; }
+    }
+
+    .skip-intro-btn {
+      position: absolute;
+      top: 22px;
+      right: 24px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+
+    .skip-intro-btn:hover {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: #d4af37;
+      color: #fff;
+    }
+
+    @media (max-width: 700px) {
+      .intro-brand h1 { font-size: 40px; }
+      .glass-features-grid { grid-template-columns: 1fr; gap: 10px; }
+      .team-pills { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       8-SECOND CINEMATIC INTRO OVERLAY
+       ========================================================= -->
+  <div id="cinematicIntro">
+    <div class="office-backdrop"></div>
+    <div class="sunlight-flare"></div>
+    <div class="skyline-lights"></div>
+    <div class="desk-surface"></div>
+
+    <button class="skip-intro-btn" onclick="finishIntro()">Skip Intro →</button>
+
+    <div class="intro-stage">
+      <!-- Scene 2: 3D Metallic Golden Rupee Coin -->
+      <div class="coin-wrapper">
+        <div class="gold-coin">₹</div>
+      </div>
+
+      <!-- Scene 3: Brand Reveal -->
+      <div class="intro-brand">
+        <h1><span class="my-white">My</span><span class="kisht-gold">Kisht</span></h1>
+        <div class="sub-tagline">Loan Management Made Easy</div>
+      </div>
+
+      <!-- Scene 4: 4 Realistic Glass UI Panels -->
+      <div class="glass-features-grid">
+        <div class="glass-panel panel-lt">
+          <h4>Loan Application</h4>
+          <p>Apply for a loan in just a few clicks.</p>
+        </div>
+        <div class="glass-panel panel-rt">
+          <h4>Quick Approval</h4>
+          <p>Simplified loan approval process.</p>
+        </div>
+        <div class="glass-panel panel-lb">
+          <h4>EMI Management</h4>
+          <p>Track your EMIs and payment schedules.</p>
+        </div>
+        <div class="glass-panel panel-rb">
+          <h4>Secure &amp; Trusted</h4>
+          <p>Your financial information stays protected.</p>
+        </div>
+      </div>
+
+      <!-- Scene 5: Final Tagline & Team Credits Reveal -->
+      <div class="final-credits-wrap">
+        <div class="control-tagline">YOUR MONEY. YOUR CONTROL.</div>
+        <div class="dev-label">DESIGNED &amp; DEVELOPED BY</div>
+        <div class="team-pills">
+          <div class="team-pill">UJJWAL</div>
+          <div class="team-pill">VIPIN</div>
+          <div class="team-pill">HARSH</div>
+          <div class="team-pill">CHETAN</div>
+        </div>
+        <div class="collab-note">A Collaborative Team Project</div>
+      </div>
+    </div>
+
+    <div class="intro-progress"></div>
+  </div>
+
+  <!-- =========================================================
+       MAIN LANDING PAGE
+       ========================================================= -->
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <div class="brand-icon">₹</div>
+      <div class="brand-text">
+        <h1>MyKisht</h1>
+        <span>LOAN MANAGEMENT</span>
+      </div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="font-size: 13px; color: #6b7280;">A clearer way to manage repayments</span>
+      <button onclick="replayIntro()" style="background: #141414; color: #fff; border: none; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">▶ Replay Intro</button>
+    </div>
+  </header>
+
+  <main class="hero-container">
+    <div class="hero-left">
+      <div class="tagline">— SIMPLE. SECURE. ORGANIZED.</div>
+      <h2>Your loans,<br>under control.</h2>
+      <p>Keep every installment, balance and collection in one straightforward place.</p>
+      <ul class="feature-list">
+        <li><span>01</span> Clear repayment tracking</li>
+        <li><span>02</span> A complete payment history</li>
+        <li><span>03</span> Useful tools for owners</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="tagline" style="margin-bottom: 8px;">GET STARTED</div>
+      <h3 style="font-size: 24px; margin-bottom: 6px;">Welcome to MyKisht</h3>
+      <p style="font-size: 13px; color: #6b7280; margin-bottom: 20px;">Choose how you'd like to continue.</p>
+
+      <a href="userlogin.html" class="role-btn">
+        <div class="role-left">
+          <div class="role-icon">👤</div>
+          <div>
+            <div style="font-weight: 600; font-size: 14px;">Continue as a user</div>
+            <div style="font-size: 12px; color: #6b7280;">View your loan, installments and balance.</div>
+          </div>
+        </div>
+        <span>→</span>
+      </a>
+
+      <a href="owner.html" class="role-btn">
+        <div class="role-left">
+          <div class="role-icon">💼</div>
+          <div>
+            <div style="font-weight: 600; font-size: 14px;">Continue as an owner</div>
+            <div style="font-size: 12px; color: #6b7280;">Manage customers, loans and collections.</div>
+          </div>
+        </div>
+        <span>→</span>
+      </a>
+
+      <div style="margin-top: 22px; padding-top: 14px; border-top: 1px solid #f3f4f6; text-align: center; font-size: 12px; color: #6b7280;">
+        🔒 Your account information is protected.
+      </div>
+    </div>
+  </main>
+
+  <footer class="topbar" style="border-top: 1px solid #e5e7eb; border-bottom: none; font-size: 12px; color: #9ca3af; margin-top: 60px;">
+    <div>© 2026 MyKisht. Designed &amp; Developed by UJJWAL | VIPIN | HARSH | CHETAN.</div>
+    <div>Built for clarity and confidence.</div>
+  </footer>
+
+  <script>
+    const overlay = document.getElementById("cinematicIntro");
+    let introTimer = null;
+
+    // Sirf tabhi intro chalao jab is browser session me pehli baar app open ho raha ho
+    if (sessionStorage.getItem("mykisht_intro_seen") === "true") {
+      overlay.style.display = "none";
+      overlay.classList.add("fade-out");
+    } else {
+      introTimer = setTimeout(finishIntro, 8200);
+    }
+
+    function finishIntro() {
+      clearTimeout(introTimer);
+      sessionStorage.setItem("mykisht_intro_seen", "true");
+      overlay.classList.add("fade-out");
+      setTimeout(() => {
+        overlay.style.display = "none";
+      }, 900);
+    }
+
+    function replayIntro() {
+      const currentOverlay = document.getElementById("cinematicIntro");
+      const clone = currentOverlay.cloneNode(true);
+      clone.style.display = "flex";
+      clone.classList.remove("fade-out");
+      currentOverlay.parentNode.replaceChild(clone, currentOverlay);
+
+      clearTimeout(introTimer);
+      introTimer = setTimeout(finishIntro, 8200);
+    }
+  </script>
+</body>
+</html>

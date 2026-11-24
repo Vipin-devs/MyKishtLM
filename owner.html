@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Login - MyKisht</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="center-wrap">
+    <div style="display: flex; justify-content: center; margin-bottom: 24px;">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">₹</div>
+        <div class="brand-text">
+          <h1>MyKisht</h1>
+          <span style="text-transform: none; letter-spacing: 0;">Simple. Secure. Organized.</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="card" style="text-align: center;">
+      <div class="brand-icon" style="width: 48px; height: 48px; margin: 0 auto 16px; font-size: 22px;">👑</div>
+      <h2 style="font-size: 22px; margin-bottom: 6px;">Owner Login</h2>
+      <p style="font-size: 13px; color: #6b7280; margin-bottom: 24px;">Login to manage customers, loans and collections.</p>
+
+      <form id="ownerLoginForm" autocomplete="off" style="text-align: left;">
+        <div class="form-group">
+          <label>Owner Email</label>
+          <input type="email" id="ownerEmail" placeholder="Enter owner email" autocomplete="off" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="ownerPass" placeholder="Enter owner password" autocomplete="new-password" required />
+        </div>
+        <button type="submit" class="btn-dark">Login as Owner</button>
+      </form>
+
+      <div style="margin-top: 16px; font-size: 12px; color: #6b7280; display: flex; justify-content: space-between;">
+        <span>Forgot Password?</span>
+        <a href="index.html" style="color: #111; text-decoration: none; font-weight: 600;">← Back</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("ownerLoginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const email = document.getElementById("ownerEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("ownerPass").value;
+
+      if (email === "admin@mykisht.com" && pass === "1234") {
+        localStorage.setItem("mykisht_owner_logged", "true");
+        window.location.href = "ownerdashboard.html";
+      } else {
+        alert("Invalid Owner Email or Password!");
+      }
+    });
+  </script>
+</body>
+</html>
